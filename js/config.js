@@ -8,7 +8,7 @@ export const DATA_FILE_PATH = 'data/items.json';
 export const IMAGE_DIR_PATH = 'data/images';
 export const DEFAULT_BRANCH = 'main';
 
-export const CATEGORIES = ['护肤品', '衣服', '书', '毛绒摆件', '其他'];
+export const CATEGORIES = ['护肤品', '保健品', '衣服', '饰品', '书', '毛绒摆件', '其他'];
 
 export const ACTIONS = ['托运', '随身', '寄回', '留守', '丢弃'];
 
