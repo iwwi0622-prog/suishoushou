@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F7F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="随手收" />
+  <title>随手收 · 物品拍照归档与打包工具</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232D5A4C'/%3E%3Crect x='15' y='21' width='34' height='26' rx='5' fill='none' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3Cpath d='M24 21v-4a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4' fill='none' stroke='%23FFFFFF' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='34' r='5.5' fill='none' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部极简导航栏 -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="7" width="18" height="13" rx="2.5"></rect>
+            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <circle cx="12" cy="13.5" r="2.5"></circle>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1 class="brand-title">随手收</h1>
+          <span id="syncStatusBadge" class="sync-badge sync-badge--idle">未连接仓库</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnViewToggle" class="icon-btn" type="button" title="切换网格/清单视图" aria-label="切换视图">
+          <svg id="iconViewGrid" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          <svg id="iconViewList" class="hidden" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </button>
+
+        <button id="btnSync" class="icon-btn" type="button" title="从 GitHub 刷新同步" aria-label="刷新同步">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+        </button>
+
+        <button id="btnSettings" class="icon-btn" type="button" title="GitHub 同步设置" aria-label="打开设置">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 首次未配置提示横幅 -->
+    <section id="setupBanner" class="setup-banner hidden" aria-live="polite">
+      <div class="setup-banner-copy">
+        <p class="setup-banner-title">连接你的 GitHub 私有仓库</p>
+        <p class="setup-banner-desc">拍照记录将直接同步到你的仓库，所有密钥仅保存在本机浏览器。</p>
+      </div>
+      <div class="setup-banner-actions">
+        <button id="btnBannerSetup" class="btn btn--primary btn--sm" type="button">配置仓库</button>
+        <button id="btnBannerDemo" class="btn btn--ghost btn--sm" type="button">本地试用</button>
+      </div>
+    </section>
+
+    <!-- 去向统计与快速筛选 -->
+    <section class="filter-panel" aria-label="物品筛选">
+      <div id="actionTabs" class="action-tabs" role="tablist" aria-label="按去向筛选"></div>
+
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="search" placeholder="搜索名称、所在地、备注或标签" autocomplete="off" />
+          <button id="btnClearSearch" class="clear-btn hidden" type="button" aria-label="清空搜索">×</button>
+        </div>
+
+        <button id="btnFilterDrawer" class="filter-toggle-btn" type="button" aria-expanded="false" aria-controls="moreFilters">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="7" y1="12" x2="17" y2="12"></line>
+            <line x1="10" y1="18" x2="14" y2="18"></line>
+          </svg>
+          <span>筛选</span>
+          <span id="activeFilterDot" class="filter-dot hidden"></span>
+        </button>
+      </div>
+
+      <!-- 分类横向标签 -->
+      <div id="categoryChips" class="chip-scroll" aria-label="按分类筛选"></div>
+
+      <!-- 折叠的进阶筛选（状态、所在地） -->
+      <div id="moreFilters" class="more-filters hidden">
+        <div class="more-filter-group">
+          <span class="more-filter-label">状态</span>
+          <div id="statusFilterChips" class="chip-wrap"></div>
+        </div>
+        <div class="more-filter-group">
+          <span class="more-filter-label">所在地</span>
+          <div id="locationFilterChips" class="chip-wrap"></div>
+        </div>
+        <div class="more-filter-footer">
+          <span id="filterSummaryText" class="filter-summary"></span>
+          <button id="btnResetFilters" class="link-btn" type="button">重置全部筛选</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主内容区域 -->
+    <main class="main-content">
+      <div id="itemsContainer" class="items-container" aria-live="polite"></div>
+    </main>
+
+    <!-- 底部悬浮拍照上传栏：点主按钮直接拉起手机相机 -->
+    <div class="fab-bar">
+      <div class="fab-group">
+        <label id="btnDirectGallery" class="fab-secondary" for="directGalleryInput" title="从相册选图上传" aria-label="从相册选图">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2.5"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span>相册</span>
+        </label>
+
+        <label id="btnQuickCapture" class="fab-primary" for="directCameraInput">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>拍照上传</span>
+        </label>
+      </div>
+
+      <input id="directCameraInput" class="sr-only" type="file" accept="image/*" capture="environment" />
+      <input id="directGalleryInput" class="sr-only" type="file" accept="image/*" />
+    </div>
+  </div>
+
+  <!-- 弹窗 1：GitHub 同步设置 -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet sheet--modal">
+      <div class="sheet-header">
+        <h2 id="settingsTitle" class="sheet-title">GitHub 仓库同步设置</h2>
+        <button class="icon-btn sheet-close" data-close-modal="settingsModal" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <form id="settingsForm" class="sheet-body" novalidate>
+        <div class="mode-notice">
+          配置仅保存在当前浏览器的 <code>localStorage</code> 中，不会上传至任何第三方服务器。
+        </div>
+
+        <div class="field">
+          <label for="cfgOwner">GitHub 用户名 (owner)</label>
+          <input id="cfgOwner" name="owner" type="text" placeholder="例如：octocat" autocomplete="username" required />
+        </div>
+
+        <div class="field">
+          <label for="cfgRepo">私有数据仓库名 (repo)</label>
+          <input id="cfgRepo" name="repo" type="text" placeholder="例如：my-packing-data" autocomplete="off" required />
+        </div>
+
+        <div class="field">
+          <label for="cfgBranch">分支 (branch)</label>
+          <input id="cfgBranch" name="branch" type="text" value="main" placeholder="默认 main" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="cfgToken">Fine-grained PAT Token</label>
+          <div class="input-with-action">
+            <input id="cfgToken" name="token" type="password" placeholder="github_pat_..." autocomplete="off" required />
+            <button id="btnToggleToken" class="text-btn" type="button">显示</button>
+          </div>
+          <p class="field-hint">
+            权限要求：仅需勾选该私有仓库的 <strong>Contents: Read and write</strong>。
+          </p>
+        </div>
+
+        <div id="connectionStatus" class="status-box hidden" aria-live="polite"></div>
+
+        <div class="sheet-actions sheet-actions--stack">
+          <div class="btn-row">
+            <button id="btnTestConnection" class="btn btn--secondary" type="button">测试连接</button>
+            <button id="btnSaveSettings" class="btn btn--primary" type="submit">保存配置</button>
+          </div>
+          <div class="settings-secondary-row">
+            <button id="btnClearCache" class="link-btn" type="button">清空本地图片缓存</button>
+            <button id="btnExportJson" class="link-btn" type="button">导出 JSON 备份</button>
+            <button id="btnClearConfig" class="link-btn link-btn--danger" type="button">清除配置</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：快速拍照录入（底部抽屉） -->
+  <div id="captureModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="captureTitle">
+    <div class="sheet sheet--bottom">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="captureTitle" class="sheet-title">录入物品</h2>
+        <button class="icon-btn sheet-close" data-close-modal="captureModal" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <form id="captureForm" class="sheet-form" novalidate>
+        <div class="sheet-body">
+          <!-- 拍照/选图区 -->
+          <div class="photo-picker">
+            <div id="photoPreviewWrap" class="photo-preview hidden">
+              <img id="photoPreviewImg" alt="待归档物品预览" />
+              <div class="photo-preview-bar">
+                <span id="photoSizeInfo" class="photo-size-info"></span>
+                <button id="btnRetakePhoto" class="btn btn--ghost-light btn--xs" type="button">重拍 / 更换</button>
+              </div>
+            </div>
+
+            <div id="photoDropEmpty" class="photo-empty">
+              <p class="photo-empty-title">拍下物品，一键上传归档</p>
+              <div class="photo-empty-btns">
+                <label class="btn btn--primary" for="inputCamera">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                  <span>拍照</span>
+                </label>
+                <label class="btn btn--secondary" for="inputGallery">从相册选图</label>
+              </div>
+              <p class="photo-empty-hint">自动压缩为轻量 JPG，快速上传至 GitHub</p>
+            </div>
+
+            <input id="inputCamera" class="sr-only" type="file" accept="image/*" capture="environment" />
+            <input id="inputGallery" class="sr-only" type="file" accept="image/*" />
+          </div>
+
+          <!-- 高频必选：分类、去向、所在地、状态 -->
+          <div class="field">
+            <label>分类</label>
+            <div id="captureCategoryPills" class="pill-group"></div>
+          </div>
+
+          <div class="field">
+            <label>去向</label>
+            <div id="captureActionPills" class="pill-group"></div>
+          </div>
+
+          <div class="field">
+            <label for="captureLocation">当前所在地</label>
+            <input id="captureLocation" name="location" type="text" placeholder="例如：北京出租屋 / 上海行李箱" autocomplete="off" />
+            <div id="recentLocationChips" class="recent-chips"></div>
+          </div>
+
+          <div class="field">
+            <label>使用状态</label>
+            <div id="captureStatusPills" class="pill-group"></div>
+          </div>
+
+          <!-- 可选补充信息（折叠，急着收拾可直接跳过） -->
+          <details id="optionalDetails" class="optional-details">
+            <summary>补充名称、备注或标签（可选，稍后再补）</summary>
+            <div class="optional-details-body">
+              <div class="field">
+                <label for="captureName">物品名称</label>
+                <input id="captureName" name="name" type="text" placeholder="留空也可以，回头看图再写" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="captureNote">备注</label>
+                <textarea id="captureNote" name="note" rows="2" placeholder="保质期、尺码、搭配思路、箱子位置等"></textarea>
+              </div>
+              <div class="field">
+                <label for="captureTags">标签（空格或逗号分隔）</label>
+                <input id="captureTags" name="tags" type="text" placeholder="例如：冬季 易碎 常用" autocomplete="off" />
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="sheet-footer">
+          <div class="sheet-actions">
+            <button id="btnSaveAndNext" class="btn btn--secondary" type="button">上传并继续拍</button>
+            <button id="btnSaveItem" class="btn btn--primary" type="submit">一键上传</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗 3：物品详情与编辑 -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="sheet sheet--bottom">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 id="detailTitle" class="sheet-title">物品详情</h2>
+          <p id="detailMeta" class="sheet-subtitle"></p>
+        </div>
+        <button class="icon-btn sheet-close" data-close-modal="detailModal" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <form id="detailForm" class="sheet-body" novalidate>
+        <div class="detail-photo-wrap">
+          <div id="detailPhotoPlaceholder" class="detail-photo-placeholder">暂无照片，点击右下角补充</div>
+          <img id="detailPhotoImg" class="hidden" alt="物品照片" />
+          <div class="detail-photo-tools">
+            <label class="btn btn--ghost-light btn--xs" for="detailReplacePhoto">更换照片</label>
+            <input id="detailReplacePhoto" class="sr-only" type="file" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="checkin-bar">
+          <div>
+            <span class="checkin-label">使用打卡</span>
+            <strong id="detailUseCount" class="checkin-value">0 次</strong>
+          </div>
+          <button id="btnUseCheckin" class="btn btn--secondary btn--sm" type="button">+1 次</button>
+        </div>
+
+        <div class="field">
+          <label for="detailName">物品名称</label>
+          <input id="detailName" type="text" placeholder="未命名物品（点击补填）" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label>分类</label>
+          <div id="detailCategoryPills" class="pill-group"></div>
+        </div>
+
+        <div class="field">
+          <label>去向</label>
+          <div id="detailActionPills" class="pill-group"></div>
+        </div>
+
+        <div class="field">
+          <label for="detailLocation">所在地</label>
+          <input id="detailLocation" type="text" placeholder="当前所在地" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label>使用状态</label>
+          <div id="detailStatusPills" class="pill-group"></div>
+        </div>
+
+        <div class="field">
+          <label for="detailNote">备注</label>
+          <textarea id="detailNote" rows="3" placeholder="保质期、搭配思路、收纳箱编号等"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="detailTags">标签（空格或逗号分隔）</label>
+          <input id="detailTags" type="text" placeholder="例如：换季 必备" autocomplete="off" />
+        </div>
+
+        <div class="sheet-actions sheet-actions--detail">
+          <button id="btnDeleteItem" class="btn btn--danger-ghost" type="button">删除</button>
+          <button id="btnUpdateItem" class="btn btn--primary" type="submit">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 轻提示容器 -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

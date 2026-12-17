@@ -1,0 +1,10 @@
+{
+  "name": "随手收 · 物品拍照归档与打包工具",
+  "short_name": "随手收",
+  "description": "移动端优先的轻量级物品拍照归档与打包清单工具，直接同步至个人 GitHub 私有仓库。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F6F7F5",
+  "theme_color": "#2D5A4C",
+  "orientation": "portrait"
+}

@@ -1,0 +1,88 @@
+/* ==========================================================================
+   随手收 Design Tokens
+   色板灵感：矿物纸白 + 深松绿收纳标签 + 低饱和度去向语义色
+   ========================================================================== */
+
+:root {
+  /* 基础中性色 */
+  --bg-canvas: #F6F7F5;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EEF1EE;
+  --bg-hover: #E6EBE7;
+
+  --ink-primary: #1C2120;
+  --ink-secondary: #5C6563;
+  --ink-muted: #86908D;
+  --ink-inverse: #FFFFFF;
+
+  --border-hairline: #E2E6E2;
+  --border-strong: #CBD2CC;
+
+  /* 主强调色：深松绿 */
+  --accent: #2D5A4C;
+  --accent-hover: #23473C;
+  --accent-soft: #E9F2EE;
+
+  /* 语义色 */
+  --danger: #B43E3E;
+  --danger-soft: #FCEEEE;
+  --success: #246A4E;
+  --success-soft: #E7F4EE;
+  --warning: #926018;
+  --warning-soft: #FBF3E4;
+
+  /* 去向标签语义色（托运 / 随身 / 寄回 / 留守 / 丢弃） */
+  --action-checked-fg: #26567F;
+  --action-checked-bg: #EBF3FA;
+
+  --action-carry-fg: #265A48;
+  --action-carry-bg: #E8F4EE;
+
+  --action-mail-fg: #8C5A16;
+  --action-mail-bg: #FBF2E3;
+
+  --action-stay-fg: #545963;
+  --action-stay-bg: #EFF1F4;
+
+  --action-discard-fg: #A13B3B;
+  --action-discard-bg: #FCEEEE;
+
+  /* 字体与层级 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.8125rem;  /* 13px */
+  --text-base: 0.9375rem;/* 15px */
+  --text-lg: 1.0625rem;  /* 17px */
+  --text-xl: 1.25rem;    /* 20px */
+
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* 圆角：按层级克制区分 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 999px;
+
+  /* 阴影：轻薄纸感 */
+  --shadow-xs: 0 1px 2px rgba(28, 33, 32, 0.04);
+  --shadow-fab: 0 8px 24px rgba(28, 33, 32, 0.16);
+  --shadow-sheet: 0 -8px 32px rgba(28, 33, 32, 0.14);
+
+  /* 布局与安全区 */
+  --shell-max-width: 560px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+}
