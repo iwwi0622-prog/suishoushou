@@ -592,8 +592,8 @@
   flex-shrink: 0;
 }
 
-/* 去向标签徽章 */
-.action-pill {
+/* 物品属性与使用频率徽章 */
+.type-pill {
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
@@ -603,11 +603,9 @@
   line-height: 1.4;
 }
 
-.action-pill--托运 { color: var(--action-checked-fg); background: var(--action-checked-bg); }
-.action-pill--随身 { color: var(--action-carry-fg); background: var(--action-carry-bg); }
-.action-pill--寄回 { color: var(--action-mail-fg); background: var(--action-mail-bg); }
-.action-pill--留守 { color: var(--action-stay-fg); background: var(--action-stay-bg); }
-.action-pill--丢弃 { color: var(--action-discard-fg); background: var(--action-discard-bg); }
+.type-pill--practical-high { color: var(--action-carry-fg); background: var(--action-carry-bg); }
+.type-pill--practical-low { color: var(--action-mail-fg); background: var(--action-mail-bg); }
+.type-pill--decorative { color: var(--action-checked-fg); background: var(--action-checked-bg); }
 
 /* 空状态 */
 .empty-state {

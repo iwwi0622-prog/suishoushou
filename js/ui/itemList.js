@@ -3,7 +3,8 @@
  * 网格视图与按去向分组的打包清单视图 + 私有仓库图片懒加载
  */
 
-import { getGroupedByAction } from '../store.js';
+import { getTypeBadgeInfo } from '../config.js';
+import { getGroupedByType } from '../store.js';
 
 export function createItemListRenderer({ container, resolveImageUrl, onOpenItem, onQuickCapture, onResetFilters }) {
   const observer =
@@ -74,7 +75,7 @@ export function createItemListRenderer({ container, resolveImageUrl, onOpenItem,
       const desc =
         mode === 'unconfigured'
           ? '先在右上角配置 GitHub 私有仓库，或点击上方「本地试用」立即体验拍照归档。'
-          : '点击底部「随手拍一件」，3 秒拍下物品并标好去向，名称和备注可以慢慢补。';
+          : '点击底部「拍照上传」，拍下物品并标好实用/装饰属性，名称和备注可以慢慢补。';
 
       empty.innerHTML = `
         <div class="empty-state-icon" aria-hidden="true">
@@ -99,7 +100,7 @@ export function createItemListRenderer({ container, resolveImageUrl, onOpenItem,
     } else {
       empty.innerHTML = `
         <p class="empty-state-title">当前筛选条件下没有物品</p>
-        <p class="empty-state-desc">共有 ${totalCount} 件已归档物品，尝试切换去向或清空搜索关键词。</p>
+        <p class="empty-state-desc">共有 ${totalCount} 件已归档物品，尝试切换筛选条件或清空搜索关键词。</p>
       `;
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -125,9 +126,10 @@ export function createItemListRenderer({ container, resolveImageUrl, onOpenItem,
       const media = document.createElement('div');
       media.className = 'item-card-media';
 
+      const badgeInfo = getTypeBadgeInfo(item);
       const badge = document.createElement('span');
-      badge.className = `item-card-badge action-pill action-pill--${item.action}`;
-      badge.textContent = item.action;
+      badge.className = `item-card-badge type-pill type-pill--${badgeInfo.variant}`;
+      badge.textContent = badgeInfo.label;
       media.appendChild(badge);
 
       const placeholder = document.createElement('div');
@@ -171,11 +173,11 @@ export function createItemListRenderer({ container, resolveImageUrl, onOpenItem,
   }
 
   function renderChecklist(items) {
-    const groups = getGroupedByAction(items);
+    const groups = getGroupedByType(items);
     const wrap = document.createElement('div');
     wrap.className = 'checklist-groups';
 
-    for (const [actionName, groupItems] of groups) {
+    for (const group of groups) {
       const section = document.createElement('section');
       section.className = 'checklist-group';
 
@@ -183,13 +185,13 @@ export function createItemListRenderer({ container, resolveImageUrl, onOpenItem,
       header.className = 'checklist-group-header';
       header.innerHTML = `
         <div class="checklist-group-title">
-          <span class="action-pill action-pill--${actionName}">${actionName}</span>
+          <span class="type-pill type-pill--${group.key}">${group.label}</span>
         </div>
-        <span class="checklist-group-count">${groupItems.length} 件</span>
+        <span class="checklist-group-count">${group.items.length} 件</span>
       `;
       section.appendChild(header);
 
-      for (const item of groupItems) {
+      for (const item of group.items) {
         const row = document.createElement('button');
         row.type = 'button';
         row.className = 'checklist-row';

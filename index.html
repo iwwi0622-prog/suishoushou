@@ -80,9 +80,9 @@
       </div>
     </section>
 
-    <!-- 去向统计与快速筛选 -->
+    <!-- 属性与频率统计筛选 -->
     <section class="filter-panel" aria-label="物品筛选">
-      <div id="actionTabs" class="action-tabs" role="tablist" aria-label="按去向筛选"></div>
+      <div id="typeTabs" class="action-tabs" role="tablist" aria-label="按属性与使用频率筛选"></div>
 
       <div class="search-row">
         <div class="search-box">
@@ -252,15 +252,20 @@
             <input id="inputGallery" class="sr-only" type="file" accept="image/*" />
           </div>
 
-          <!-- 高频必选：分类、去向、所在地、状态 -->
+          <!-- 高频必选：分类、物品属性（实用型含使用频率）、所在地、状态 -->
           <div class="field">
             <label>分类</label>
             <div id="captureCategoryPills" class="pill-group"></div>
           </div>
 
           <div class="field">
-            <label>去向</label>
-            <div id="captureActionPills" class="pill-group"></div>
+            <label>物品属性</label>
+            <div id="captureTypePills" class="pill-group"></div>
+          </div>
+
+          <div id="captureFreqField" class="field">
+            <label>使用频率</label>
+            <div id="captureFreqPills" class="pill-group"></div>
           </div>
 
           <div class="field">
@@ -345,8 +350,13 @@
         </div>
 
         <div class="field">
-          <label>去向</label>
-          <div id="detailActionPills" class="pill-group"></div>
+          <label>物品属性</label>
+          <div id="detailTypePills" class="pill-group"></div>
+        </div>
+
+        <div id="detailFreqField" class="field">
+          <label>使用频率</label>
+          <div id="detailFreqPills" class="pill-group"></div>
         </div>
 
         <div class="field">

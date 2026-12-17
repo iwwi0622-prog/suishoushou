@@ -3,7 +3,7 @@
  * 快速拍照与批量录入底部抽屉
  */
 
-import { ACTIONS, CATEGORIES, STATUSES, parseTags } from '../config.js';
+import { CATEGORIES, FREQUENCIES, ITEM_TYPES, STATUSES, parseTags } from '../config.js';
 import { compressImageFile, formatFileSize } from '../imageProcessor.js';
 import {
   getLastCaptureDefaults,
@@ -28,7 +28,9 @@ export function initCaptureModal({ onCreateItem }) {
   const btnRetakePhoto = document.getElementById('btnRetakePhoto');
 
   const categoryContainer = document.getElementById('captureCategoryPills');
-  const actionContainer = document.getElementById('captureActionPills');
+  const typeContainer = document.getElementById('captureTypePills');
+  const freqField = document.getElementById('captureFreqField');
+  const freqContainer = document.getElementById('captureFreqPills');
   const statusContainer = document.getElementById('captureStatusPills');
   const locationInput = document.getElementById('captureLocation');
   const recentLocationChips = document.getElementById('recentLocationChips');
@@ -42,10 +44,15 @@ export function initCaptureModal({ onCreateItem }) {
   const btnSaveAndNext = document.getElementById('btnSaveAndNext');
 
   let selectedCategory = CATEGORIES[0];
-  let selectedAction = ACTIONS[0];
+  let selectedType = ITEM_TYPES[0];
+  let selectedFrequency = FREQUENCIES[0];
   let selectedStatus = STATUSES[1];
   let processedPhoto = null; // { blob, base64, previewUrl, originalSize, compressedSize }
   let isSubmitting = false;
+
+  function syncFrequencyVisibility() {
+    freqField.classList.toggle('hidden', selectedType !== '实用型');
+  }
 
   function clearPhoto() {
     if (processedPhoto?.previewUrl) {
@@ -86,9 +93,12 @@ export function initCaptureModal({ onCreateItem }) {
       selectedCategory = CATEGORIES.includes(savedDefaults.category)
         ? savedDefaults.category
         : CATEGORIES[0];
-      selectedAction = ACTIONS.includes(savedDefaults.action)
-        ? savedDefaults.action
-        : ACTIONS[0];
+      selectedType = ITEM_TYPES.includes(savedDefaults.itemType)
+        ? savedDefaults.itemType
+        : ITEM_TYPES[0];
+      selectedFrequency = FREQUENCIES.includes(savedDefaults.frequency)
+        ? savedDefaults.frequency
+        : FREQUENCIES[0];
       selectedStatus = STATUSES.includes(savedDefaults.status)
         ? savedDefaults.status
         : STATUSES[1];
@@ -98,9 +108,14 @@ export function initCaptureModal({ onCreateItem }) {
     renderPillSelector(categoryContainer, CATEGORIES, selectedCategory, (val) => {
       selectedCategory = val;
     });
-    renderPillSelector(actionContainer, ACTIONS, selectedAction, (val) => {
-      selectedAction = val;
+    renderPillSelector(typeContainer, ITEM_TYPES, selectedType, (val) => {
+      selectedType = val;
+      syncFrequencyVisibility();
     });
+    renderPillSelector(freqContainer, FREQUENCIES, selectedFrequency, (val) => {
+      selectedFrequency = val;
+    });
+    syncFrequencyVisibility();
     renderPillSelector(statusContainer, STATUSES, selectedStatus, (val) => {
       selectedStatus = val;
     });
@@ -175,14 +190,16 @@ export function initCaptureModal({ onCreateItem }) {
       if (location) saveLastLocation(location);
       saveLastCaptureDefaults({
         category: selectedCategory,
-        action: selectedAction,
+        itemType: selectedType,
+        frequency: selectedFrequency,
         status: selectedStatus,
       });
 
       await onCreateItem({
         payload: {
           category: selectedCategory,
-          action: selectedAction,
+          itemType: selectedType,
+          frequency: selectedType === '实用型' ? selectedFrequency : '',
           location,
           status: selectedStatus,
           name: nameInput.value.trim(),

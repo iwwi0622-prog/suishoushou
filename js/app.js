@@ -4,10 +4,10 @@
  */
 
 import {
-  ACTIONS,
   CATEGORIES,
   IMAGE_DIR_PATH,
   STATUSES,
+  TYPE_FILTER_TABS,
   createItemRecord,
   normalizeItem,
 } from './config.js';
@@ -33,10 +33,10 @@ import {
   setCachedBlob,
 } from './imageCache.js';
 import {
-  getActionCounts,
   getAllLocations,
   getFilteredItems,
   getState,
+  getTypeCounts,
   hasSecondaryFilters,
   resetFilters,
   setFilter,
@@ -68,7 +68,7 @@ const btnDirectGallery = document.getElementById('btnDirectGallery');
 const directCameraInput = document.getElementById('directCameraInput');
 const directGalleryInput = document.getElementById('directGalleryInput');
 
-const actionTabsEl = document.getElementById('actionTabs');
+const typeTabsEl = document.getElementById('typeTabs');
 const categoryChipsEl = document.getElementById('categoryChips');
 const statusFilterChipsEl = document.getElementById('statusFilterChips');
 const locationFilterChipsEl = document.getElementById('locationFilterChips');
@@ -399,19 +399,19 @@ function renderApp(state) {
   iconViewGrid.classList.toggle('hidden', state.viewMode === 'list');
   iconViewList.classList.toggle('hidden', state.viewMode === 'grid');
 
-  // 4. 去向 Tab（带实时统计数字）
-  const counts = getActionCounts();
-  actionTabsEl.innerHTML = '';
-  for (const act of ['全部', ...ACTIONS]) {
+  // 4. 属性与使用频率 Tab（带实时统计数字）
+  const counts = getTypeCounts();
+  typeTabsEl.innerHTML = '';
+  for (const tab of TYPE_FILTER_TABS) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.role = 'tab';
-    const isActive = state.filters.action === act;
+    const isActive = state.filters.typeFilter === tab;
     btn.className = `action-tab${isActive ? ' is-active' : ''}`;
     btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-    btn.innerHTML = `<span>${act}</span><span class="tab-count">${counts[act] || 0}</span>`;
-    btn.addEventListener('click', () => setFilter({ action: act }));
-    actionTabsEl.appendChild(btn);
+    btn.innerHTML = `<span>${tab}</span><span class="tab-count">${counts[tab] || 0}</span>`;
+    btn.addEventListener('click', () => setFilter({ typeFilter: tab }));
+    typeTabsEl.appendChild(btn);
   }
 
   // 5. 分类横向标签
@@ -481,7 +481,7 @@ btnSync.addEventListener('click', () => {
 btnViewToggle.addEventListener('click', () => {
   const next = getState().viewMode === 'grid' ? 'list' : 'grid';
   setViewMode(next);
-  showToast(next === 'list' ? '已切换为去向打包清单视图' : '已切换为照片网格视图');
+  showToast(next === 'list' ? '已切换为属性分组清单视图' : '已切换为照片网格视图');
 });
 
 function guardDirectPicker(e) {

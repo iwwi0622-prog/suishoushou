@@ -3,7 +3,7 @@
  * 轻量响应式状态管理与筛选/分组计算（与 DOM 完全解耦）
  */
 
-import { ACTIONS } from './config.js';
+import { getTypeBadgeInfo } from './config.js';
 import { getViewMode, saveViewMode } from './storage.js';
 
 const listeners = new Set();
@@ -16,7 +16,7 @@ const state = {
   items: [],
   viewMode: getViewMode(), // 'grid' | 'list'
   filters: {
-    action: '全部',
+    typeFilter: '全部', // '全部' | '实用型' | '高频' | '低频' | '装饰型'
     category: '全部',
     status: '全部',
     location: '全部',
@@ -76,7 +76,7 @@ export function setFilter(patch) {
 
 export function resetFilters() {
   state.filters = {
-    action: '全部',
+    typeFilter: '全部',
     category: '全部',
     status: '全部',
     location: '全部',
@@ -100,25 +100,43 @@ export function getAllLocations() {
   return [...set];
 }
 
-export function getActionCounts() {
-  const counts = { 全部: state.items.length };
-  for (const act of ACTIONS) counts[act] = 0;
+export function getTypeCounts() {
+  const counts = {
+    全部: state.items.length,
+    实用型: 0,
+    高频: 0,
+    低频: 0,
+    装饰型: 0,
+  };
   for (const item of state.items) {
-    if (counts[item.action] !== undefined) {
-      counts[item.action] += 1;
+    if (item.itemType === '装饰型') {
+      counts.装饰型 += 1;
     } else {
-      counts[item.action] = 1;
+      counts.实用型 += 1;
+      if (item.frequency === '低频') {
+        counts.低频 += 1;
+      } else {
+        counts.高频 += 1;
+      }
     }
   }
   return counts;
 }
 
 export function getFilteredItems() {
-  const { action, category, status, location, query } = state.filters;
+  const { typeFilter, category, status, location, query } = state.filters;
   const q = query.trim().toLowerCase();
 
   return state.items.filter((item) => {
-    if (action !== '全部' && item.action !== action) return false;
+    if (typeFilter === '实用型' && item.itemType !== '实用型') return false;
+    if (typeFilter === '装饰型' && item.itemType !== '装饰型') return false;
+    if (typeFilter === '高频' && !(item.itemType === '实用型' && item.frequency === '高频')) {
+      return false;
+    }
+    if (typeFilter === '低频' && !(item.itemType === '实用型' && item.frequency === '低频')) {
+      return false;
+    }
+
     if (category !== '全部' && item.category !== category) return false;
     if (status !== '全部' && item.status !== status) return false;
     if (location !== '全部' && item.location !== location) return false;
@@ -129,7 +147,8 @@ export function getFilteredItems() {
         item.note,
         item.location,
         item.category,
-        item.action,
+        item.itemType,
+        item.frequency,
         item.status,
         ...(item.tags || []),
       ]
@@ -141,15 +160,17 @@ export function getFilteredItems() {
   });
 }
 
-export function getGroupedByAction(items) {
-  const groups = new Map();
-  for (const act of ACTIONS) {
-    groups.set(act, []);
-  }
+export function getGroupedByType(items) {
+  const order = [
+    { key: 'practical-high', label: '实用 · 高频' },
+    { key: 'practical-low', label: '实用 · 低频' },
+    { key: 'decorative', label: '装饰型' },
+  ];
+  const buckets = new Map(order.map((g) => [g.key, { ...g, items: [] }]));
+
   for (const item of items) {
-    const key = item.action || '其他';
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(item);
+    const { variant } = getTypeBadgeInfo(item);
+    buckets.get(variant)?.items.push(item);
   }
-  return [...groups.entries()].filter(([, list]) => list.length > 0);
+  return [...buckets.values()].filter((g) => g.items.length > 0);
 }

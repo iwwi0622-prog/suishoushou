@@ -10,7 +10,11 @@ export const DEFAULT_BRANCH = 'main';
 
 export const CATEGORIES = ['护肤品', '保健品', '衣服', '饰品', '书', '毛绒摆件', '其他'];
 
-export const ACTIONS = ['托运', '随身', '寄回', '留守', '丢弃'];
+export const ITEM_TYPES = ['实用型', '装饰型'];
+
+export const FREQUENCIES = ['高频', '低频'];
+
+export const TYPE_FILTER_TABS = ['全部', '实用型', '高频', '低频', '装饰型'];
 
 export const STATUSES = ['未拆/未读', '在用/在读', '闲置', '已空瓶/已出'];
 
@@ -48,11 +52,20 @@ export function generateItemId(date = new Date()) {
  */
 export function createItemRecord(input = {}) {
   const id = input.id || generateItemId();
+  const itemType = ITEM_TYPES.includes(input.itemType) ? input.itemType : ITEM_TYPES[0];
+  const frequency =
+    itemType === '实用型'
+      ? FREQUENCIES.includes(input.frequency)
+        ? input.frequency
+        : FREQUENCIES[0]
+      : '';
+
   return {
     id,
     imagePath: input.imagePath ?? `${IMAGE_DIR_PATH}/${id}.jpg`,
     category: input.category || CATEGORIES[0],
-    action: input.action || ACTIONS[0],
+    itemType,
+    frequency,
     location: (input.location ?? '').trim(),
     status: input.status || STATUSES[1],
     name: (input.name ?? '').trim(),
@@ -77,12 +90,21 @@ export function normalizeItem(raw) {
   if (status === '未拆' || status === '未读') status = '未拆/未读';
   if (status === '已空瓶' || status === '已出') status = '已空瓶/已出';
 
+  const itemType = ITEM_TYPES.includes(raw.itemType) ? raw.itemType : '实用型';
+  const frequency =
+    itemType === '实用型'
+      ? FREQUENCIES.includes(raw.frequency)
+        ? raw.frequency
+        : '高频'
+      : '';
+
   return {
     ...raw,
     id: String(raw.id || generateItemId()),
     imagePath: raw.imagePath || '',
     category: raw.category || '其他',
-    action: raw.action || '留守',
+    itemType,
+    frequency,
     location: String(raw.location || ''),
     status,
     name: String(raw.name || ''),
@@ -92,6 +114,19 @@ export function normalizeItem(raw) {
     useCount: Number.isFinite(Number(raw.useCount)) ? Number(raw.useCount) : 0,
     createdAt: raw.createdAt || new Date().toISOString(),
   };
+}
+
+/**
+ * 生成物品属性+频率徽章显示文本与样式类
+ */
+export function getTypeBadgeInfo(item) {
+  if (item.itemType === '装饰型') {
+    return { label: '装饰型', variant: 'decorative' };
+  }
+  if (item.frequency === '低频') {
+    return { label: '实用 · 低频', variant: 'practical-low' };
+  }
+  return { label: '实用 · 高频', variant: 'practical-high' };
 }
 
 /**

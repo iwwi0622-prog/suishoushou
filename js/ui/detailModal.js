@@ -3,7 +3,14 @@
  * 物品详情查看、编辑、使用打卡与删除弹窗
  */
 
-import { ACTIONS, CATEGORIES, STATUSES, formatDateTime, parseTags } from '../config.js';
+import {
+  CATEGORIES,
+  FREQUENCIES,
+  ITEM_TYPES,
+  STATUSES,
+  formatDateTime,
+  parseTags,
+} from '../config.js';
 import { compressImageFile } from '../imageProcessor.js';
 import { saveLastLocation } from '../storage.js';
 import { renderPillSelector } from './pills.js';
@@ -24,7 +31,9 @@ export function initDetailModal({ resolveImageUrl, onUpdateItem, onDeleteItem })
 
   const nameInput = document.getElementById('detailName');
   const categoryContainer = document.getElementById('detailCategoryPills');
-  const actionContainer = document.getElementById('detailActionPills');
+  const typeContainer = document.getElementById('detailTypePills');
+  const freqField = document.getElementById('detailFreqField');
+  const freqContainer = document.getElementById('detailFreqPills');
   const statusContainer = document.getElementById('detailStatusPills');
   const locationInput = document.getElementById('detailLocation');
   const noteInput = document.getElementById('detailNote');
@@ -35,13 +44,18 @@ export function initDetailModal({ resolveImageUrl, onUpdateItem, onDeleteItem })
 
   let currentItem = null;
   let editCategory = CATEGORIES[0];
-  let editAction = ACTIONS[0];
+  let editType = ITEM_TYPES[0];
+  let editFrequency = FREQUENCIES[0];
   let editStatus = STATUSES[1];
   let editUseCount = 0;
   let replacementPhoto = null;
   let deleteArmed = false;
   let deleteTimer = null;
   let isBusy = false;
+
+  function syncFrequencyVisibility() {
+    freqField.classList.toggle('hidden', editType !== '实用型');
+  }
 
   function resetDeleteArm() {
     deleteArmed = false;
@@ -63,7 +77,8 @@ export function initDetailModal({ resolveImageUrl, onUpdateItem, onDeleteItem })
     resetDeleteArm();
 
     editCategory = item.category || CATEGORIES[0];
-    editAction = item.action || ACTIONS[0];
+    editType = ITEM_TYPES.includes(item.itemType) ? item.itemType : ITEM_TYPES[0];
+    editFrequency = FREQUENCIES.includes(item.frequency) ? item.frequency : FREQUENCIES[0];
     editStatus = item.status || STATUSES[1];
     editUseCount = Number(item.useCount || 0);
 
@@ -79,9 +94,14 @@ export function initDetailModal({ resolveImageUrl, onUpdateItem, onDeleteItem })
     renderPillSelector(categoryContainer, CATEGORIES, editCategory, (val) => {
       editCategory = val;
     });
-    renderPillSelector(actionContainer, ACTIONS, editAction, (val) => {
-      editAction = val;
+    renderPillSelector(typeContainer, ITEM_TYPES, editType, (val) => {
+      editType = val;
+      syncFrequencyVisibility();
     });
+    renderPillSelector(freqContainer, FREQUENCIES, editFrequency, (val) => {
+      editFrequency = val;
+    });
+    syncFrequencyVisibility();
     renderPillSelector(statusContainer, STATUSES, editStatus, (val) => {
       editStatus = val;
     });
@@ -152,7 +172,8 @@ export function initDetailModal({ resolveImageUrl, onUpdateItem, onDeleteItem })
       const updatedFields = {
         name: nameInput.value.trim(),
         category: editCategory,
-        action: editAction,
+        itemType: editType,
+        frequency: editType === '实用型' ? editFrequency : '',
         location: nextLocation,
         status: editStatus,
         note: noteInput.value.trim(),
